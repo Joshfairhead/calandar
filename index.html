@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmic Calendar</title>
+<meta name="claude:search" content="A personal planning calendar drawn as an enneagram. Three overlapping octaves run on one clock and can be viewed as a wheel, an outward spiral of time, or a linear timeline with a Three Horizons lens. A plan view lists each point date with prompts and boxes for intentions and what happened. Dark, night-sky styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Cosmic Calendar</h1>
+      <p class="sub" id="today"></p>
+    </div>
+    <nav aria-label="Views">
+      <a href="#wheel" data-v="wheel">Wheel</a>
+      <a href="#spiral" data-v="spiral">Spiral</a>
+      <a href="#linear" data-v="linear">Linear</a>
+      <a href="#plan" data-v="plan">Plan</a>
+    </nav>
+  </div>
+  <div class="wrap time" role="group" aria-label="Time">
+    <label class="inl" for="period">One lap
+      <select id="period"><option value="year">Year</option><option value="week">Week</option><option value="day">Day</option><option value="custom">Custom</option></select>
+    </label>
+    <label class="inl" for="custom" hidden>Days <input id="custom" type="number" min="0.25" step="0.25" inputmode="decimal"></label>
+    <div class="steps">
+      <button type="button" data-step="l-" aria-label="Back one lap">−1 lap</button>
+      <button type="button" data-step="p-" aria-label="Back one point">−1 point</button>
+      <label class="inl" for="when"><span class="vh">Date</span><input id="when" type="date"></label>
+      <button type="button" data-step="p+" aria-label="Forward one point">+1 point</button>
+      <button type="button" data-step="l+" aria-label="Forward one lap">+1 lap</button>
+      <button type="button" id="tNow">Now</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="graph" class="graph">
+    <div class="stage" id="stage"></div>
+    <aside id="aside"></aside>
+  </section>
+  <section id="plan" class="plan" hidden></section>
+</main>
+<footer class="wrap">
+  <details><summary>Your data</summary>
+    <p>The app shows sample data unless it finds your own: a JSON file you load here (kept in this browser only), or a <code>data.local.js</code> file next to the app.</p>
+    <div class="lens"><label class="filebtn">Load a data file (.json)<input type="file" id="dataFile" accept=".json,application/json"></label>
+    <button type="button" id="dataCopy">Copy current data as JSON</button><button type="button" id="dataReset">Forget loaded data</button></div>
+    <p id="dataMsg" class="note" role="status"></p>
+  </details>
+<p>Frames: Hodgson, <i>The Transformational System as Enneagram</i> (E-Systems course, 2020), and the QSSG journey labels. Dates marked "est." are guesses. Notes are saved in this browser only.</p></footer>
+<script src="framework.js"></script>
+<script src="data.sample.js"></script>
+<script src="data.local.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

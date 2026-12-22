@@ -1,0 +1,4 @@
+# Personal data stays on your machine
+data.local.js
+*.local.json
+.DS_Store
