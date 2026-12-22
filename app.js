@@ -55,8 +55,10 @@ let tView = tNow(); // the moment being looked at
 
 // ----- laps: each octave enters at o.k0 + 9n and runs for 3, 6 or 9 points -----
 const span = (o) => 3 * (store.hop[o.id] + 1);
-const lapsAt = (o, k) => { const out = []; for (let n = Math.max(o.firstLap ?? 0, Math.floor((k - o.k0 - span(o)) / 9)); o.k0 + 9 * n <= k; n++) { const e = o.k0 + 9 * n; if (k >= e && k <= e + span(o)) out.push({ n, e, x: e + span(o) }); } return out; };
-const lapsIn = (o, k0, k1) => { const out = []; for (let n = Math.max(o.firstLap ?? 0, Math.floor((k0 - o.k0 - span(o)) / 9)); o.k0 + 9 * n <= k1; n++) { const e = o.k0 + 9 * n; if (e + span(o) >= k0) out.push({ n, e, x: e + span(o) }); } return out; };
+// After a few laps an octave keeps running underneath, but only as faint background.
+const faint = (o, n) => n - (o.firstLap ?? 0) >= (D.maxLaps ?? 3);
+const lapsAt = (o, k) => { const out = []; for (let n = Math.max(o.firstLap ?? 0, Math.floor((k - o.k0 - span(o)) / 9)); o.k0 + 9 * n <= k; n++) { const e = o.k0 + 9 * n; if (k >= e && k <= e + span(o) && !faint(o, n)) out.push({ n, e, x: e + span(o) }); } return out; };
+const lapsIn = (o, k0, k1) => { const out = []; for (let n = Math.max(o.firstLap ?? 0, Math.floor((k0 - o.k0 - span(o)) / 9)); o.k0 + 9 * n <= k1; n++) { const e = o.k0 + 9 * n; if (e + span(o) >= k0) out.push({ n, e, x: e + span(o), faint: faint(o, n) }); } return out; };
 const lapName = (o, n) => store.period !== 'year' ? o.name : n === 0 ? o.name : `${o.name}, lap ${n + 1}`;
 const anchors = (D.anchors || []).map((a) => ({ ...a, t: tOf(a.d), t1: a.end ? tOf(a.end) : null }));
 const near = (k) => { const t = kt(k), r = P() * 0.055; return anchors.filter((a) => a.t1 !== null ? (t >= a.t - r && t <= a.t1 + r) : Math.abs(a.t - t) <= r); };
@@ -97,9 +99,9 @@ function wheel() {
   s += `<polygon points="${[1, 4, 2, 8, 5, 7].map((p) => pt(p, 170)).join(' ')}" fill="none" stroke="#6d6990" stroke-width="1.2"/>`;
   s += `<text x="${C}" y="${CY + 30}" fill="#b0abc4" font-size="13" text-anchor="middle">${fmt(kt(lap0))} to ${fmt(kt(lap0 + 9))}</text>`;
   D.octaves.forEach((o, i) => {
-    const r = 306 - 36 * i, l = lapsAt(o, kV)[0] || lapsIn(o, kV, kV + 9)[0];
+    const r = 306 - 36 * i, l = lapsIn(o, kV, kV).find((x) => kV >= x.e && kV <= x.x) || lapsIn(o, kV, kV + 9)[0];
     if (!l) return;
-    const op = kV >= l.e && kV <= l.x ? '.9' : '.35';
+    const op = l.faint ? '.12' : kV >= l.e && kV <= l.x ? '.9' : '.35';
     if (l.x - l.e >= 9) s += `<circle cx="${C}" cy="${CY}" r="${r}" fill="none" stroke="${o.color}" stroke-width="7" opacity="${op}"/>`;
     else { const [x0, y0] = Pt(l.e, r), [x1, y1] = Pt(l.x, r); s += `<path d="M${f(x0)},${f(y0)}A${r},${r} 0 ${(l.x - l.e) * 40 > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}" fill="none" stroke="${o.color}" stroke-width="7" stroke-linecap="round" opacity="${op}"/>`; }
     const [ex, ey] = Pt(l.x, r); s += `<circle cx="${f(ex)}" cy="${f(ey)}" r="6" fill="${o.color}" stroke="#15141d" stroke-width="2"/>`;
@@ -145,6 +147,7 @@ function spiral() {
     lapsIn(o, kS, kE).forEach((l) => {
       const t0 = kt(l.e), t1 = kt(l.x), d = path(t0, t1, dr);
       if (!d) return;
+      if (l.faint) { s += `<path d="${d}" fill="none" stroke="${o.color}" stroke-width="2" opacity=".2"/>`; return; }
       s += `<path d="${d}" fill="none" stroke="${o.color}" stroke-width="6" stroke-linecap="round" opacity=".9"/>`;
       if (inWin(t1)) { const [ex, ey] = at(t1, dr); s += `<circle cx="${f(ex)}" cy="${f(ey)}" r="6" fill="${o.color}" stroke="#15141d" stroke-width="2"/>`; }
       if (inWin(t0)) { const [ix, iy] = at(t0, dr); s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="9" fill="#15141d" stroke="${o.color}" stroke-width="3.5"/>`; }
@@ -206,6 +209,7 @@ function linear() {
       lapsIn(o, kS, kE).forEach((l) => {
         const t0 = kt(l.e), t1 = kt(l.x);
         if (t1 < tS || t0 > tE) return;
+        if (l.faint) { s += `<line x1="${f(X(cl(t0)))}" y1="${y}" x2="${f(X(cl(t1)))}" y2="${y}" stroke="${o.color}" stroke-width="2" opacity=".25"/>`; return; }
         s += `<line x1="${f(X(cl(t0)))}" y1="${y}" x2="${f(X(cl(t1)))}" y2="${y}" stroke="${o.color}" stroke-width="12" stroke-linecap="round"/>`;
         for (let k = l.e + 1; k < l.x; k++) { if (k < kS || k > kE) continue; const n = D.notes[k - l.e], x = X(kt(k)); s += n === 'shock' ? `<line x1="${f(x)}" y1="${y - 15}" x2="${f(x)}" y2="${y + 15}" stroke="#ece8f4" stroke-width="2"/>` : `<text x="${f(x)}" y="${y - 14}" fill="#ece8f4" font-size="11.5" text-anchor="middle">${n}</text>`; }
         if (inWin(t1)) s += `<circle cx="${f(X(t1))}" cy="${y}" r="7" fill="${o.color}" stroke="#15141d" stroke-width="2"/>`;
@@ -221,7 +225,8 @@ function linear() {
         const v = (u) => i === 0 ? (u < 0.45 ? 0.92 : 0.92 * (0.5 + 0.5 * Math.cos(Math.PI * (u - 0.45) / 0.55))) : i === 1 ? 0.8 * Math.sin(Math.PI * u) : 0.9 / (1 + Math.exp(-(u - 0.5) * 9));
         for (let t = Math.max(t0, tS); t <= Math.min(t1, tE); t += L / 120) pts.push(f(X(t)) + ',' + f(yv(v((t - t0) / L))));
         if (pts.length < 2) return;
-        s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${o.color}" stroke-width="5" stroke-linejoin="round"/>`;
+        s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${o.color}" stroke-width="${l.faint ? 2 : 5}" opacity="${l.faint ? '.2' : '1'}" stroke-linejoin="round"/>`;
+        if (l.faint) return;
         const lu = i === 0 ? 0.2 : i === 1 ? 0.5 : 0.85, lt = t0 + lu * L;
         if (!inWin(lt)) return;
         s += `<text x="${f(X(lt))}" y="${f(yv(v(lu)) - 16)}" fill="${o.color}" font-size="15" font-weight="600" text-anchor="middle" stroke="#15141d" stroke-width="4" paint-order="stroke">${esc(o.horizon)} · ${esc(lapName(o, l.n))}</text>`;

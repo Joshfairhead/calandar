@@ -3,6 +3,9 @@ window.OCT_FRAME = {
   // Relative length of the nine intervals (9→1, 1→2 … 8→9). Even for now; change to stretch or squeeze steps.
   spacing: [1, 1, 1, 1, 1, 1, 1, 1, 1],
 
+  // How many laps an octave is drawn in full. Later laps run on as faint background.
+  maxLaps: 3,
+
   // Wheel positions, using the transformational-journey labels (QSSG / Hodgson ESM 2).
   points: [
     { p: 9, name: '(Re)cognition', threshold: 'Threshold 1: Awareness · identity' },
