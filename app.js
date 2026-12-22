@@ -11,7 +11,9 @@ const D = { ...window.OCT_FRAME, ...DATA };
 let store = {};
 try { store = JSON.parse(localStorage.getItem('cosmic-calendar') || '{}'); } catch (e) { store = {}; }
 store.hop = store.hop || {};
-D.octaves.forEach((o) => { if (store.hop[o.id] === undefined) store.hop[o.id] = 2; });
+// Hodgson's three-octave template: every octave gets off at 9, wherever it got on.
+const offAt9 = (o) => Math.max(0, (9 - (o.k0 % 9)) / 3 - 1);
+D.octaves.forEach((o) => { if (store.hop[o.id] === undefined) store.hop[o.id] = offAt9(o); });
 store.notes = store.notes || {};
 store.lens = store.lens || 'oct';
 store.period = store.period || 'year';
@@ -85,7 +87,9 @@ function aside(extra) {
       <small>${esc(o.role)} · enters at ${pnum(o.k0)}</small>
       <div class="hops">${opts}</div></div>`;
   }).join('');
-  return head + (extra || '') + octs + `<p class="note">Tap any point to jump to it in the plan.</p>`;
+  const all9 = D.octaves.every((o) => store.hop[o.id] === offAt9(o));
+  const preset = `<button type="button" id="preset9" aria-pressed="${all9}" style="${all9 ? 'background:#d9c27a;border-color:#d9c27a' : ''}">Hodgson: all get off at 9</button>`;
+  return head + (extra || '') + preset + octs + `<p class="note">Tap any point to jump to it in the plan.</p>`;
 }
 
 // ---------- wheel: the lap containing the viewed moment ----------
@@ -317,6 +321,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.id === 'tNow') { setView(tNow()); return; }
+  if (e.target.id === 'preset9') { D.octaves.forEach((o) => { store.hop[o.id] = offAt9(o); }); save(); render(); return; }
   const hop = e.target.closest('[data-hop]');
   if (hop) { store.hop[hop.dataset.hop] = +hop.dataset.j; save(); render(); return; }
   const lens = e.target.closest('[data-lens]');
