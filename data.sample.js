@@ -4,11 +4,11 @@ window.OCT_SAMPLE = {
   base: '2027-01-01', // the date at point 9 when the first octave enters
 
   // Hodgson's triple process (E-Systems session 3): A runs, B enters at the first hazard, C at the second.
-  // Colours follow Hodgson's three-octave template: 1st red, 2nd blue, 3rd green.
+  // Colours follow Hodgson's three-octave template: 1st green, 2nd red, 3rd blue.
   octaves: [
-    { id: 'a', name: 'Main project',    role: 'A · the main process',            k0: 0, color: '#e5533d', horizon: 'H1', hz: 'The established pattern, completing' },
-    { id: 'b', name: 'Second process',  role: 'B · enters at the first hazard',  k0: 3, color: '#5b9cf0', horizon: 'H2', hz: 'The transition' },
-    { id: 'c', name: 'Third process',   role: 'C · enters at the second hazard', k0: 6, color: '#4cc07f', horizon: 'H3', hz: 'The emerging pattern' }
+    { id: 'a', name: 'Main project',    role: 'A · the main process',            k0: 0, color: '#4cc07f', horizon: 'H1', hz: 'The established pattern, completing' },
+    { id: 'b', name: 'Second process',  role: 'B · enters at the first hazard',  k0: 3, color: '#e5533d', horizon: 'H2', hz: 'The transition' },
+    { id: 'c', name: 'Third process',   role: 'C · enters at the second hazard', k0: 6, color: '#5b9cf0', horizon: 'H3', hz: 'The emerging pattern' }
   ],
 
   // Dated events to show on every view. `end` makes a range; `est: true` marks a guess.
